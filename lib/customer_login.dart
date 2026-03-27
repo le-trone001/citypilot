@@ -1,0 +1,190 @@
+import 'package:flutter/material.dart';
+
+class CustomerLoginScreen extends StatefulWidget {
+  const CustomerLoginScreen({super.key});
+
+  @override
+  State<CustomerLoginScreen> createState() 
+    => _CustomerLoginScreenState();
+}
+
+class _CustomerLoginScreenState 
+  extends State<CustomerLoginScreen> {
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+  bool isPasswordHidden = true;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF0A0A0A),
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF0A0A0A),
+        iconTheme: const IconThemeData(
+          color: Color(0xFF009933)),
+        title: const Text(
+          'Customer Login',
+          style: TextStyle(color: Color(0xFF009933)),
+        ),
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(30.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              // Icon
+              const Icon(
+                Icons.person_outline,
+                size: 80,
+                color: Color(0xFF009933),
+              ),
+              const SizedBox(height: 10),
+              const Text(
+                'Welcome Back!',
+                style: TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+              const Text(
+                'Login to book your ride',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Colors.white54,
+                ),
+              ),
+              const SizedBox(height: 40),
+
+              // Email field
+              TextField(
+                controller: emailController,
+                style: const TextStyle(color: Colors.white),
+                keyboardType: TextInputType.emailAddress,
+                decoration: InputDecoration(
+                  labelText: 'Email Address',
+                  labelStyle: const TextStyle(
+                    color: Colors.white54),
+                  prefixIcon: const Icon(
+                    Icons.email_outlined,
+                    color: Color(0xFF009933)),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(
+                      color: Colors.white24),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(
+                      color: Color(0xFF009933)),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+
+              // Password field
+              TextField(
+                controller: passwordController,
+                obscureText: isPasswordHidden,
+                style: const TextStyle(color: Colors.white),
+                decoration: InputDecoration(
+                  labelText: 'Password',
+                  labelStyle: const TextStyle(
+                    color: Colors.white54),
+                  prefixIcon: const Icon(
+                    Icons.lock_outline,
+                    color: Color(0xFF009933)),
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      isPasswordHidden
+                        ? Icons.visibility_off
+                        : Icons.visibility,
+                      color: Colors.white54,
+                    ),
+                    onPressed: () {
+                      setState(() {
+                        isPasswordHidden = !isPasswordHidden;
+                      });
+                    },
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(
+                      color: Colors.white24),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(
+                      color: Color(0xFF009933)),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+
+              // Forgot password
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: () {},
+                  child: const Text(
+                    'Forgot Password?',
+                    style: TextStyle(
+                      color: Color(0xFF009933)),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+
+              // Login button
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () {},
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF009933),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: const Text(
+                    'Login',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+
+              // Register link
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text(
+                    "Don't have an account? ",
+                    style: TextStyle(color: Colors.white54),
+                  ),
+                  TextButton(
+                    onPressed: () {},
+                    child: const Text(
+                      'Register',
+                      style: TextStyle(
+                        color: Color(0xFF009933),
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
