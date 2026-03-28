@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "512764185833",
+    "project_id": "citypilot-a58c3",
+    "storage_bucket": "citypilot-a58c3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:512764185833:android:1777ccb7499af8f2ba3478",
+        "android_client_info": {
+          "package_name": "com.example.citypilot"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBAj0F-giZIDPD3_g-TBpAyUk9s1b3XRGY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

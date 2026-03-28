@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'fleet_register.dart';
 
 class FleetLoginScreen extends StatefulWidget {
   const FleetLoginScreen({super.key});
@@ -28,15 +29,14 @@ class _FleetLoginScreenState
         ),
       ),
       body: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(30.0),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // Icon
+              const SizedBox(height: 20),
               const Icon(
                 Icons.dashboard_outlined,
-                size: 80,
+                size: 70,
                 color: Color(0xFF009933),
               ),
               const SizedBox(height: 10),
@@ -120,7 +120,7 @@ class _FleetLoginScreenState
                   ),
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 15),
 
               // Security note
               Container(
@@ -178,6 +178,37 @@ class _FleetLoginScreenState
                   ),
                 ),
               ),
+              const SizedBox(height: 20),
+
+              // Register link
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text(
+                    "New fleet manager? ",
+                    style: TextStyle(color: Colors.white54),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) =>
+                            const FleetRegisterScreen(),
+                        ),
+                      );
+                    },
+                    child: const Text(
+                      'Register Here',
+                      style: TextStyle(
+                        color: Color(0xFF009933),
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
             ],
           ),
         ),

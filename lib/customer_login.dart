@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
+import 'customer_register.dart';
 
 class CustomerLoginScreen extends StatefulWidget {
   const CustomerLoginScreen({super.key});
 
   @override
-  State<CustomerLoginScreen> createState() 
+  State<CustomerLoginScreen> createState()
     => _CustomerLoginScreenState();
 }
 
-class _CustomerLoginScreenState 
+class _CustomerLoginScreenState
   extends State<CustomerLoginScreen> {
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
@@ -33,7 +34,6 @@ class _CustomerLoginScreenState
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // Icon
               const Icon(
                 Icons.person_outline,
                 size: 80,
@@ -122,7 +122,6 @@ class _CustomerLoginScreenState
               ),
               const SizedBox(height: 10),
 
-              // Forgot password
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
@@ -161,7 +160,6 @@ class _CustomerLoginScreenState
               ),
               const SizedBox(height: 20),
 
-              // Register link
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -170,7 +168,15 @@ class _CustomerLoginScreenState
                     style: TextStyle(color: Colors.white54),
                   ),
                   TextButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) =>
+                            const CustomerRegisterScreen(),
+                        ),
+                      );
+                    },
                     child: const Text(
                       'Register',
                       style: TextStyle(

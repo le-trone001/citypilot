@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'driver_register.dart';
 
 class DriverLoginScreen extends StatefulWidget {
   const DriverLoginScreen({super.key});
@@ -33,7 +34,6 @@ class _DriverLoginScreenState
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // Icon
               const Icon(
                 Icons.drive_eta_outlined,
                 size: 80,
@@ -122,7 +122,6 @@ class _DriverLoginScreenState
               ),
               const SizedBox(height: 10),
 
-              // Forgot password
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
@@ -161,7 +160,6 @@ class _DriverLoginScreenState
               ),
               const SizedBox(height: 20),
 
-              // Register link
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -170,7 +168,15 @@ class _DriverLoginScreenState
                     style: TextStyle(color: Colors.white54),
                   ),
                   TextButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) =>
+                            const DriverRegisterScreen(),
+                        ),
+                      );
+                    },
                     child: const Text(
                       'Register Here',
                       style: TextStyle(
