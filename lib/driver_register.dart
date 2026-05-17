@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class DriverRegisterScreen extends StatefulWidget {
   const DriverRegisterScreen({super.key});
@@ -16,9 +18,92 @@ class _DriverRegisterScreenState
   final licenseController = TextEditingController();
   final vehicleController = TextEditingController();
   final passwordController = TextEditingController();
-  final confirmPasswordController = TextEditingController();
+  final confirmPasswordController =
+    TextEditingController();
   bool isPasswordHidden = true;
   bool isConfirmHidden = true;
+  bool isLoading = false;
+
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+  final FirebaseFirestore _firestore =
+    FirebaseFirestore.instance;
+
+  Future<void> registerDriver() async {
+    if (nameController.text.isEmpty ||
+        phoneController.text.isEmpty ||
+        emailController.text.isEmpty ||
+        licenseController.text.isEmpty ||
+        vehicleController.text.isEmpty ||
+        passwordController.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please fill in all fields'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    if (passwordController.text !=
+        confirmPasswordController.text) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Passwords do not match!'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    setState(() => isLoading = true);
+
+    try {
+      UserCredential userCredential = await _auth
+        .createUserWithEmailAndPassword(
+          email: emailController.text.trim(),
+          password: passwordController.text.trim(),
+        );
+
+      await _firestore
+        .collection('drivers')
+        .doc(userCredential.user!.uid)
+        .set({
+          'name': nameController.text.trim(),
+          'phone': phoneController.text.trim(),
+          'email': emailController.text.trim(),
+          'license': licenseController.text.trim(),
+          'vehicle': vehicleController.text.trim(),
+          'role': 'driver',
+          'isAvailable': false,
+          'totalRides': 0,
+          'totalEarnings': 0.0,
+          'status': 'pending',
+          'createdAt': DateTime.now().toString(),
+        });
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Registration successful! You can now login.'),
+            backgroundColor: Color(0xFF009933),
+          ),
+        );
+        Navigator.pop(context);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error: ${e.toString()}'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+
+    setState(() => isLoading = false);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +115,8 @@ class _DriverRegisterScreenState
           color: Color(0xFF009933)),
         title: const Text(
           'Driver Registration',
-          style: TextStyle(color: Color(0xFF009933)),
+          style: TextStyle(
+            color: Color(0xFF009933)),
         ),
       ),
       body: SafeArea(
@@ -65,7 +151,8 @@ class _DriverRegisterScreenState
               // Full name
               TextField(
                 controller: nameController,
-                style: const TextStyle(color: Colors.white),
+                style: const TextStyle(
+                  color: Colors.white),
                 decoration: InputDecoration(
                   labelText: 'Full Name',
                   labelStyle: const TextStyle(
@@ -74,12 +161,14 @@ class _DriverRegisterScreenState
                     Icons.person_outline,
                     color: Color(0xFF009933)),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Colors.white24),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Color(0xFF009933)),
                   ),
@@ -90,7 +179,8 @@ class _DriverRegisterScreenState
               // Phone
               TextField(
                 controller: phoneController,
-                style: const TextStyle(color: Colors.white),
+                style: const TextStyle(
+                  color: Colors.white),
                 keyboardType: TextInputType.phone,
                 decoration: InputDecoration(
                   labelText: 'Phone Number',
@@ -100,12 +190,14 @@ class _DriverRegisterScreenState
                     Icons.phone_outlined,
                     color: Color(0xFF009933)),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Colors.white24),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Color(0xFF009933)),
                   ),
@@ -116,8 +208,10 @@ class _DriverRegisterScreenState
               // Email
               TextField(
                 controller: emailController,
-                style: const TextStyle(color: Colors.white),
-                keyboardType: TextInputType.emailAddress,
+                style: const TextStyle(
+                  color: Colors.white),
+                keyboardType:
+                  TextInputType.emailAddress,
                 decoration: InputDecoration(
                   labelText: 'Email Address',
                   labelStyle: const TextStyle(
@@ -126,12 +220,14 @@ class _DriverRegisterScreenState
                     Icons.email_outlined,
                     color: Color(0xFF009933)),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Colors.white24),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Color(0xFF009933)),
                   ),
@@ -139,10 +235,11 @@ class _DriverRegisterScreenState
               ),
               const SizedBox(height: 15),
 
-              // License number
+              // License
               TextField(
                 controller: licenseController,
-                style: const TextStyle(color: Colors.white),
+                style: const TextStyle(
+                  color: Colors.white),
                 decoration: InputDecoration(
                   labelText: 'Driver License Number',
                   labelStyle: const TextStyle(
@@ -151,12 +248,14 @@ class _DriverRegisterScreenState
                     Icons.credit_card_outlined,
                     color: Color(0xFF009933)),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Colors.white24),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Color(0xFF009933)),
                   ),
@@ -167,7 +266,8 @@ class _DriverRegisterScreenState
               // Vehicle plate
               TextField(
                 controller: vehicleController,
-                style: const TextStyle(color: Colors.white),
+                style: const TextStyle(
+                  color: Colors.white),
                 decoration: InputDecoration(
                   labelText: 'Vehicle Plate Number',
                   labelStyle: const TextStyle(
@@ -176,12 +276,14 @@ class _DriverRegisterScreenState
                     Icons.directions_car_outlined,
                     color: Color(0xFF009933)),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Colors.white24),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Color(0xFF009933)),
                   ),
@@ -193,7 +295,8 @@ class _DriverRegisterScreenState
               TextField(
                 controller: passwordController,
                 obscureText: isPasswordHidden,
-                style: const TextStyle(color: Colors.white),
+                style: const TextStyle(
+                  color: Colors.white),
                 decoration: InputDecoration(
                   labelText: 'Password',
                   labelStyle: const TextStyle(
@@ -210,17 +313,20 @@ class _DriverRegisterScreenState
                     ),
                     onPressed: () {
                       setState(() {
-                        isPasswordHidden = !isPasswordHidden;
+                        isPasswordHidden =
+                          !isPasswordHidden;
                       });
                     },
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Colors.white24),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Color(0xFF009933)),
                   ),
@@ -232,7 +338,8 @@ class _DriverRegisterScreenState
               TextField(
                 controller: confirmPasswordController,
                 obscureText: isConfirmHidden,
-                style: const TextStyle(color: Colors.white),
+                style: const TextStyle(
+                  color: Colors.white),
                 decoration: InputDecoration(
                   labelText: 'Confirm Password',
                   labelStyle: const TextStyle(
@@ -249,17 +356,20 @@ class _DriverRegisterScreenState
                     ),
                     onPressed: () {
                       setState(() {
-                        isConfirmHidden = !isConfirmHidden;
+                        isConfirmHidden =
+                          !isConfirmHidden;
                       });
                     },
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Colors.white24),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Color(0xFF009933)),
                   ),
@@ -272,7 +382,8 @@ class _DriverRegisterScreenState
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: const Color(0xFF003333),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius:
+                    BorderRadius.circular(10),
                   border: Border.all(
                     color: const Color(0xFF009933),
                     width: 1,
@@ -304,33 +415,43 @@ class _DriverRegisterScreenState
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: () {},
+                  onPressed: isLoading
+                    ? null
+                    : registerDriver,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF009933),
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 16),
+                    backgroundColor:
+                      const Color(0xFF009933),
+                    padding:
+                      const EdgeInsets.symmetric(
+                        vertical: 16),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius:
+                        BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Text(
-                    'Submit Application',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
+                  child: isLoading
+                    ? const CircularProgressIndicator(
+                        color: Colors.white)
+                    : const Text(
+                        'Submit Application',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
                 ),
               ),
               const SizedBox(height: 20),
 
               Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisAlignment:
+                  MainAxisAlignment.center,
                 children: [
                   const Text(
                     "Already registered? ",
-                    style: TextStyle(color: Colors.white54),
+                    style: TextStyle(
+                      color: Colors.white54),
                   ),
                   TextButton(
                     onPressed: () {

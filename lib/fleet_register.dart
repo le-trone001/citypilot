@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class FleetRegisterScreen extends StatefulWidget {
   const FleetRegisterScreen({super.key});
@@ -15,9 +17,87 @@ class _FleetRegisterScreenState
   final phoneController = TextEditingController();
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
-  final confirmPasswordController = TextEditingController();
+  final confirmPasswordController =
+    TextEditingController();
   bool isPasswordHidden = true;
   bool isConfirmHidden = true;
+  bool isLoading = false;
+
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+  final FirebaseFirestore _firestore =
+    FirebaseFirestore.instance;
+
+  Future<void> registerFleet() async {
+    if (nameController.text.isEmpty ||
+        companyController.text.isEmpty ||
+        phoneController.text.isEmpty ||
+        emailController.text.isEmpty ||
+        passwordController.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please fill in all fields'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    if (passwordController.text !=
+        confirmPasswordController.text) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Passwords do not match!'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    setState(() => isLoading = true);
+
+    try {
+      UserCredential userCredential = await _auth
+        .createUserWithEmailAndPassword(
+          email: emailController.text.trim(),
+          password: passwordController.text.trim(),
+        );
+
+      await _firestore
+        .collection('fleet_managers')
+        .doc(userCredential.user!.uid)
+        .set({
+          'name': nameController.text.trim(),
+          'company': companyController.text.trim(),
+          'phone': phoneController.text.trim(),
+          'email': emailController.text.trim(),
+          'role': 'fleet_manager',
+          'status': 'pending',
+          'createdAt': DateTime.now().toString(),
+        });
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Registration successful! You can now login.'),
+            backgroundColor: Color(0xFF009933),
+          ),
+        );
+        Navigator.pop(context);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error: ${e.toString()}'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+
+    setState(() => isLoading = false);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +109,8 @@ class _FleetRegisterScreenState
           color: Color(0xFF009933)),
         title: const Text(
           'Fleet Manager Registration',
-          style: TextStyle(color: Color(0xFF009933)),
+          style: TextStyle(
+            color: Color(0xFF009933)),
         ),
       ),
       body: SafeArea(
@@ -60,11 +141,10 @@ class _FleetRegisterScreenState
                 ),
               ),
               const SizedBox(height: 30),
-
-              // Full name
               TextField(
                 controller: nameController,
-                style: const TextStyle(color: Colors.white),
+                style: const TextStyle(
+                  color: Colors.white),
                 decoration: InputDecoration(
                   labelText: 'Full Name',
                   labelStyle: const TextStyle(
@@ -73,23 +153,24 @@ class _FleetRegisterScreenState
                     Icons.person_outline,
                     color: Color(0xFF009933)),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Colors.white24),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Color(0xFF009933)),
                   ),
                 ),
               ),
               const SizedBox(height: 15),
-
-              // Company name
               TextField(
                 controller: companyController,
-                style: const TextStyle(color: Colors.white),
+                style: const TextStyle(
+                  color: Colors.white),
                 decoration: InputDecoration(
                   labelText: 'Company Name',
                   labelStyle: const TextStyle(
@@ -98,23 +179,24 @@ class _FleetRegisterScreenState
                     Icons.business_outlined,
                     color: Color(0xFF009933)),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Colors.white24),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Color(0xFF009933)),
                   ),
                 ),
               ),
               const SizedBox(height: 15),
-
-              // Phone
               TextField(
                 controller: phoneController,
-                style: const TextStyle(color: Colors.white),
+                style: const TextStyle(
+                  color: Colors.white),
                 keyboardType: TextInputType.phone,
                 decoration: InputDecoration(
                   labelText: 'Phone Number',
@@ -124,24 +206,26 @@ class _FleetRegisterScreenState
                     Icons.phone_outlined,
                     color: Color(0xFF009933)),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Colors.white24),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Color(0xFF009933)),
                   ),
                 ),
               ),
               const SizedBox(height: 15),
-
-              // Email
               TextField(
                 controller: emailController,
-                style: const TextStyle(color: Colors.white),
-                keyboardType: TextInputType.emailAddress,
+                style: const TextStyle(
+                  color: Colors.white),
+                keyboardType:
+                  TextInputType.emailAddress,
                 decoration: InputDecoration(
                   labelText: 'Email Address',
                   labelStyle: const TextStyle(
@@ -150,24 +234,25 @@ class _FleetRegisterScreenState
                     Icons.email_outlined,
                     color: Color(0xFF009933)),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Colors.white24),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Color(0xFF009933)),
                   ),
                 ),
               ),
               const SizedBox(height: 15),
-
-              // Password
               TextField(
                 controller: passwordController,
                 obscureText: isPasswordHidden,
-                style: const TextStyle(color: Colors.white),
+                style: const TextStyle(
+                  color: Colors.white),
                 decoration: InputDecoration(
                   labelText: 'Password',
                   labelStyle: const TextStyle(
@@ -184,29 +269,31 @@ class _FleetRegisterScreenState
                     ),
                     onPressed: () {
                       setState(() {
-                        isPasswordHidden = !isPasswordHidden;
+                        isPasswordHidden =
+                          !isPasswordHidden;
                       });
                     },
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Colors.white24),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Color(0xFF009933)),
                   ),
                 ),
               ),
               const SizedBox(height: 15),
-
-              // Confirm Password
               TextField(
                 controller: confirmPasswordController,
                 obscureText: isConfirmHidden,
-                style: const TextStyle(color: Colors.white),
+                style: const TextStyle(
+                  color: Colors.white),
                 decoration: InputDecoration(
                   labelText: 'Confirm Password',
                   labelStyle: const TextStyle(
@@ -223,88 +310,65 @@ class _FleetRegisterScreenState
                     ),
                     onPressed: () {
                       setState(() {
-                        isConfirmHidden = !isConfirmHidden;
+                        isConfirmHidden =
+                          !isConfirmHidden;
                       });
                     },
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Colors.white24),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Color(0xFF009933)),
                   ),
                 ),
               ),
-              const SizedBox(height: 15),
-
-              // Security note
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF003333),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: const Color(0xFF009933),
-                    width: 1,
-                  ),
-                ),
-                child: const Row(
-                  children: [
-                    Icon(
-                      Icons.security,
-                      color: Color(0xFF009933),
-                      size: 20,
-                    ),
-                    SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'Fleet manager accounts require admin approval before activation.',
-                        style: TextStyle(
-                          color: Colors.white54,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
               const SizedBox(height: 25),
-
-              // Register button
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: () {},
+                  onPressed: isLoading
+                    ? null
+                    : registerFleet,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF006633),
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 16),
+                    backgroundColor:
+                      const Color(0xFF006633),
+                    padding:
+                      const EdgeInsets.symmetric(
+                        vertical: 16),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius:
+                        BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Text(
-                    'Submit Registration',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
+                  child: isLoading
+                    ? const CircularProgressIndicator(
+                        color: Colors.white)
+                    : const Text(
+                        'Submit Registration',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
                 ),
               ),
               const SizedBox(height: 20),
-
               Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisAlignment:
+                  MainAxisAlignment.center,
                 children: [
                   const Text(
                     "Already registered? ",
-                    style: TextStyle(color: Colors.white54),
+                    style: TextStyle(
+                      color: Colors.white54),
                   ),
                   TextButton(
                     onPressed: () {

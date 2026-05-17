@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class CustomerRegisterScreen extends StatefulWidget {
   const CustomerRegisterScreen({super.key});
@@ -17,6 +19,79 @@ class _CustomerRegisterScreenState
   final confirmPasswordController = TextEditingController();
   bool isPasswordHidden = true;
   bool isConfirmHidden = true;
+  bool isLoading = false;
+
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  Future<void> registerCustomer() async {
+    if (nameController.text.isEmpty ||
+        phoneController.text.isEmpty ||
+        emailController.text.isEmpty ||
+        passwordController.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please fill in all fields'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    if (passwordController.text != 
+        confirmPasswordController.text) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Passwords do not match!'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    setState(() => isLoading = true);
+
+    try {
+      UserCredential userCredential = await _auth
+        .createUserWithEmailAndPassword(
+          email: emailController.text.trim(),
+          password: passwordController.text.trim(),
+        );
+
+      await _firestore
+        .collection('customers')
+        .doc(userCredential.user!.uid)
+        .set({
+          'name': nameController.text.trim(),
+          'phone': phoneController.text.trim(),
+          'email': emailController.text.trim(),
+          'role': 'customer',
+          'createdAt': DateTime.now().toString(),
+        });
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Account created successfully!'),
+            backgroundColor: Color(0xFF009933),
+          ),
+        );
+        Navigator.pop(context);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error: ${e.toString()}'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+
+    setState(() => isLoading = false);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +112,6 @@ class _CustomerRegisterScreenState
           child: Column(
             children: [
               const SizedBox(height: 20),
-              // Icon
               const Icon(
                 Icons.person_add_outlined,
                 size: 70,
@@ -64,7 +138,8 @@ class _CustomerRegisterScreenState
               // Full name
               TextField(
                 controller: nameController,
-                style: const TextStyle(color: Colors.white),
+                style: const TextStyle(
+                  color: Colors.white),
                 decoration: InputDecoration(
                   labelText: 'Full Name',
                   labelStyle: const TextStyle(
@@ -73,12 +148,14 @@ class _CustomerRegisterScreenState
                     Icons.person_outline,
                     color: Color(0xFF009933)),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Colors.white24),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Color(0xFF009933)),
                   ),
@@ -86,10 +163,11 @@ class _CustomerRegisterScreenState
               ),
               const SizedBox(height: 15),
 
-              // Phone number
+              // Phone
               TextField(
                 controller: phoneController,
-                style: const TextStyle(color: Colors.white),
+                style: const TextStyle(
+                  color: Colors.white),
                 keyboardType: TextInputType.phone,
                 decoration: InputDecoration(
                   labelText: 'Phone Number',
@@ -99,12 +177,14 @@ class _CustomerRegisterScreenState
                     Icons.phone_outlined,
                     color: Color(0xFF009933)),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Colors.white24),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Color(0xFF009933)),
                   ),
@@ -115,8 +195,10 @@ class _CustomerRegisterScreenState
               // Email
               TextField(
                 controller: emailController,
-                style: const TextStyle(color: Colors.white),
-                keyboardType: TextInputType.emailAddress,
+                style: const TextStyle(
+                  color: Colors.white),
+                keyboardType:
+                  TextInputType.emailAddress,
                 decoration: InputDecoration(
                   labelText: 'Email Address',
                   labelStyle: const TextStyle(
@@ -125,12 +207,14 @@ class _CustomerRegisterScreenState
                     Icons.email_outlined,
                     color: Color(0xFF009933)),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Colors.white24),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Color(0xFF009933)),
                   ),
@@ -142,7 +226,8 @@ class _CustomerRegisterScreenState
               TextField(
                 controller: passwordController,
                 obscureText: isPasswordHidden,
-                style: const TextStyle(color: Colors.white),
+                style: const TextStyle(
+                  color: Colors.white),
                 decoration: InputDecoration(
                   labelText: 'Password',
                   labelStyle: const TextStyle(
@@ -159,17 +244,20 @@ class _CustomerRegisterScreenState
                     ),
                     onPressed: () {
                       setState(() {
-                        isPasswordHidden = !isPasswordHidden;
+                        isPasswordHidden =
+                          !isPasswordHidden;
                       });
                     },
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Colors.white24),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Color(0xFF009933)),
                   ),
@@ -181,7 +269,8 @@ class _CustomerRegisterScreenState
               TextField(
                 controller: confirmPasswordController,
                 obscureText: isConfirmHidden,
-                style: const TextStyle(color: Colors.white),
+                style: const TextStyle(
+                  color: Colors.white),
                 decoration: InputDecoration(
                   labelText: 'Confirm Password',
                   labelStyle: const TextStyle(
@@ -198,17 +287,20 @@ class _CustomerRegisterScreenState
                     ),
                     onPressed: () {
                       setState(() {
-                        isConfirmHidden = !isConfirmHidden;
+                        isConfirmHidden =
+                          !isConfirmHidden;
                       });
                     },
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Colors.white24),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Color(0xFF009933)),
                   ),
@@ -220,34 +312,43 @@ class _CustomerRegisterScreenState
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: () {},
+                  onPressed: isLoading
+                    ? null
+                    : registerCustomer,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF009933),
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 16),
+                    backgroundColor:
+                      const Color(0xFF009933),
+                    padding:
+                      const EdgeInsets.symmetric(
+                        vertical: 16),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius:
+                        BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Text(
-                    'Create Account',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
+                  child: isLoading
+                    ? const CircularProgressIndicator(
+                        color: Colors.white)
+                    : const Text(
+                        'Create Account',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
                 ),
               ),
               const SizedBox(height: 20),
 
-              // Login link
               Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisAlignment:
+                  MainAxisAlignment.center,
                 children: [
                   const Text(
                     "Already have an account? ",
-                    style: TextStyle(color: Colors.white54),
+                    style: TextStyle(
+                      color: Colors.white54),
                   ),
                   TextButton(
                     onPressed: () {

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'driver_register.dart';
+import 'driver_home.dart';
 
 class DriverLoginScreen extends StatefulWidget {
   const DriverLoginScreen({super.key});
@@ -14,6 +16,48 @@ class _DriverLoginScreenState
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
   bool isPasswordHidden = true;
+  bool isLoading = false;
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+
+  Future<void> loginDriver() async {
+    if (emailController.text.isEmpty ||
+        passwordController.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please fill in all fields'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+    setState(() => isLoading = true);
+    try {
+      await _auth.signInWithEmailAndPassword(
+        email: emailController.text.trim(),
+        password: passwordController.text.trim(),
+      );
+      if (mounted) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) =>
+              DriverHomeScreen(),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Login failed. Check your details!'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+    setState(() => isLoading = false);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,14 +69,16 @@ class _DriverLoginScreenState
           color: Color(0xFF009933)),
         title: const Text(
           'Driver Login',
-          style: TextStyle(color: Color(0xFF009933)),
+          style: TextStyle(
+            color: Color(0xFF009933)),
         ),
       ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(30.0),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisAlignment:
+              MainAxisAlignment.center,
             children: [
               const Icon(
                 Icons.drive_eta_outlined,
@@ -56,12 +102,12 @@ class _DriverLoginScreenState
                 ),
               ),
               const SizedBox(height: 40),
-
-              // Email field
               TextField(
                 controller: emailController,
-                style: const TextStyle(color: Colors.white),
-                keyboardType: TextInputType.emailAddress,
+                style: const TextStyle(
+                  color: Colors.white),
+                keyboardType:
+                  TextInputType.emailAddress,
                 decoration: InputDecoration(
                   labelText: 'Email Address',
                   labelStyle: const TextStyle(
@@ -70,24 +116,25 @@ class _DriverLoginScreenState
                     Icons.email_outlined,
                     color: Color(0xFF009933)),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Colors.white24),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Color(0xFF009933)),
                   ),
                 ),
               ),
               const SizedBox(height: 20),
-
-              // Password field
               TextField(
                 controller: passwordController,
                 obscureText: isPasswordHidden,
-                style: const TextStyle(color: Colors.white),
+                style: const TextStyle(
+                  color: Colors.white),
                 decoration: InputDecoration(
                   labelText: 'Password',
                   labelStyle: const TextStyle(
@@ -104,24 +151,26 @@ class _DriverLoginScreenState
                     ),
                     onPressed: () {
                       setState(() {
-                        isPasswordHidden = !isPasswordHidden;
+                        isPasswordHidden =
+                          !isPasswordHidden;
                       });
                     },
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Colors.white24),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                      BorderRadius.circular(12),
                     borderSide: const BorderSide(
                       color: Color(0xFF009933)),
                   ),
                 ),
               ),
               const SizedBox(height: 10),
-
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
@@ -134,38 +183,45 @@ class _DriverLoginScreenState
                 ),
               ),
               const SizedBox(height: 20),
-
-              // Login button
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: () {},
+                  onPressed: isLoading
+                    ? null
+                    : loginDriver,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF009933),
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 16),
+                    backgroundColor:
+                      const Color(0xFF009933),
+                    padding:
+                      const EdgeInsets.symmetric(
+                        vertical: 16),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius:
+                        BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Text(
-                    'Login',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
+                  child: isLoading
+                    ? const CircularProgressIndicator(
+                        color: Colors.white)
+                    : const Text(
+                        'Login',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
                 ),
               ),
               const SizedBox(height: 20),
-
               Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisAlignment:
+                  MainAxisAlignment.center,
                 children: [
                   const Text(
                     "New driver? ",
-                    style: TextStyle(color: Colors.white54),
+                    style: TextStyle(
+                      color: Colors.white54),
                   ),
                   TextButton(
                     onPressed: () {
@@ -173,7 +229,7 @@ class _DriverLoginScreenState
                         context,
                         MaterialPageRoute(
                           builder: (context) =>
-                            const DriverRegisterScreen(),
+                            DriverRegisterScreen(),
                         ),
                       );
                     },
