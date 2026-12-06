@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'profile_screen.dart';
+import 'login_screen.dart';
 
 class FleetHomeScreen extends StatefulWidget {
   const FleetHomeScreen({super.key});
@@ -17,7 +19,6 @@ class _FleetHomeScreenState
     FirebaseFirestore.instance;
   int totalDrivers = 0;
   int totalCustomers = 0;
-  int totalRides = 0;
   int selectedIndex = 0;
 
   @override
@@ -85,7 +86,14 @@ class _FleetHomeScreenState
             onPressed: () async {
               await _auth.signOut();
               if (mounted) {
-                Navigator.pop(context);
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) =>
+                      LoginScreen(),
+                  ),
+                  (route) => false,
+                );
               }
             },
           ),
@@ -98,7 +106,6 @@ class _FleetHomeScreenState
             crossAxisAlignment:
               CrossAxisAlignment.start,
             children: [
-              // Welcome
               const Text(
                 'Fleet Overview 📊',
                 style: TextStyle(
@@ -116,7 +123,6 @@ class _FleetHomeScreenState
               ),
               const SizedBox(height: 25),
 
-              // Stats row 1
               Row(
                 children: [
                   Expanded(
@@ -140,7 +146,6 @@ class _FleetHomeScreenState
               ),
               const SizedBox(height: 15),
 
-              // Stats row 2
               Row(
                 children: [
                   Expanded(
@@ -164,7 +169,6 @@ class _FleetHomeScreenState
               ),
               const SizedBox(height: 25),
 
-              // Quick actions
               const Text(
                 'Quick Actions',
                 style: TextStyle(
@@ -175,7 +179,6 @@ class _FleetHomeScreenState
               ),
               const SizedBox(height: 15),
 
-              // Action buttons
               _actionButton(
                 Icons.person_add,
                 'Manage Drivers',
@@ -205,7 +208,6 @@ class _FleetHomeScreenState
               ),
               const SizedBox(height: 25),
 
-              // Recent drivers
               const Text(
                 'Recent Drivers',
                 style: TextStyle(
@@ -228,9 +230,11 @@ class _FleetHomeScreenState
                   }
                   if (snapshot.data!.docs.isEmpty) {
                     return Container(
-                      padding: const EdgeInsets.all(20),
+                      padding:
+                        const EdgeInsets.all(20),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1a1a1a),
+                        color:
+                          const Color(0xFF1a1a1a),
                         borderRadius:
                           BorderRadius.circular(12),
                       ),
@@ -266,9 +270,20 @@ class _FleetHomeScreenState
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: selectedIndex,
         onTap: (index) {
-          setState(() {
-            selectedIndex = index;
-          });
+          if (index == 2) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) =>
+                  ProfileScreen(
+                    userRole: 'fleet_manager'),
+              ),
+            );
+          } else {
+            setState(() {
+              selectedIndex = index;
+            });
+          }
         },
         backgroundColor: const Color(0xFF1a1a1a),
         selectedItemColor: const Color(0xFF009933),
@@ -283,8 +298,8 @@ class _FleetHomeScreenState
             label: 'Live Map',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.settings),
-            label: 'Settings',
+            icon: Icon(Icons.person),
+            label: 'Profile',
           ),
         ],
       ),

@@ -171,7 +171,7 @@ class _LoginScreenState
                     borderRadius:
                       BorderRadius.circular(25),
                     child: Image.asset(
-                      'assets/logo.png',
+                      'assets/logo.jpg',
                       fit: BoxFit.contain,
                       errorBuilder: (context,
                         error, stackTrace) {

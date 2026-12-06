@@ -5,6 +5,9 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:geolocator/geolocator.dart';
 import 'payment_screen.dart';
+import 'ride_history.dart';
+import 'profile_screen.dart';
+import 'login_screen.dart';
 
 class CustomerHomeScreen extends StatefulWidget {
   const CustomerHomeScreen({super.key});
@@ -117,23 +120,16 @@ class _CustomerHomeScreenState
           .add({
             'customerId': user.uid,
             'customerEmail': user.email,
-            'pickupLat':
-              pickupLocation!.latitude,
-            'pickupLng':
-              pickupLocation!.longitude,
-            'dropoffLat':
-              dropoffLocation!.latitude,
-            'dropoffLng':
-              dropoffLocation!.longitude,
-            'pickupAddress':
-              pickupController.text,
-            'dropoffAddress':
-              dropoffController.text,
+            'pickupLat': pickupLocation!.latitude,
+            'pickupLng': pickupLocation!.longitude,
+            'dropoffLat': dropoffLocation!.latitude,
+            'dropoffLng': dropoffLocation!.longitude,
+            'pickupAddress': pickupController.text,
+            'dropoffAddress': dropoffController.text,
             'estimatedPrice': estimatedPrice,
             'status': 'pending',
             'driverId': null,
-            'createdAt':
-              DateTime.now().toString(),
+            'createdAt': DateTime.now().toString(),
           });
 
       setState(() {
@@ -149,13 +145,11 @@ class _CustomerHomeScreenState
           if (snapshot.exists && mounted) {
             setState(() {
               rideStatus =
-                snapshot.data()?['status']
-                  ?? '';
+                snapshot.data()?['status'] ?? '';
             });
           }
         });
 
-      // Navigate to payment screen
       if (mounted) {
         Navigator.push(
           context,
@@ -169,11 +163,9 @@ class _CustomerHomeScreenState
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-          .showSnackBar(
+        ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              'Error: ${e.toString()}'),
+            content: Text('Error: ${e.toString()}'),
             backgroundColor: Colors.red,
           ),
         );
@@ -239,7 +231,14 @@ class _CustomerHomeScreenState
             onPressed: () async {
               await _auth.signOut();
               if (mounted) {
-                Navigator.pop(context);
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) =>
+                      LoginScreen(),
+                  ),
+                  (route) => false,
+                );
               }
             },
           ),
@@ -247,13 +246,11 @@ class _CustomerHomeScreenState
       ),
       body: Column(
         children: [
-          // Search fields
           Container(
             color: const Color(0xFF1a1a1a),
             padding: const EdgeInsets.all(10),
             child: Column(
               children: [
-                // Pickup field
                 TextField(
                   controller: pickupController,
                   style: const TextStyle(
@@ -274,8 +271,8 @@ class _CustomerHomeScreenState
                           child:
                             CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Color(
-                                0xFF009933),
+                              color:
+                                Color(0xFF009933),
                             ),
                         )
                       : IconButton(
@@ -301,8 +298,6 @@ class _CustomerHomeScreenState
                   ),
                 ),
                 const SizedBox(height: 8),
-
-                // Dropoff field
                 TextField(
                   controller: dropoffController,
                   style: const TextStyle(
@@ -351,7 +346,6 @@ class _CustomerHomeScreenState
             ),
           ),
 
-          // Map section
           Expanded(
             flex: 3,
             child: Stack(
@@ -395,8 +389,8 @@ class _CustomerHomeScreenState
                             height: 50,
                             child: const Icon(
                               Icons.my_location,
-                              color: Color(
-                                0xFF009933),
+                              color:
+                                Color(0xFF009933),
                               size: 40,
                             ),
                           ),
@@ -416,7 +410,6 @@ class _CustomerHomeScreenState
                   ],
                 ),
 
-                // Status banner
                 if (currentRideId != null)
                   Positioned(
                     top: 10,
@@ -455,7 +448,6 @@ class _CustomerHomeScreenState
                     ),
                   ),
 
-                // GPS button
                 Positioned(
                   bottom: 10,
                   right: 10,
@@ -474,7 +466,6 @@ class _CustomerHomeScreenState
             ),
           ),
 
-          // Bottom section
           Container(
             padding: const EdgeInsets.all(15),
             color: const Color(0xFF0A0A0A),
@@ -638,9 +629,28 @@ class _CustomerHomeScreenState
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: selectedIndex,
         onTap: (index) {
-          setState(() {
-            selectedIndex = index;
-          });
+          if (index == 1) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) =>
+                  RideHistoryScreen(),
+              ),
+            );
+          } else if (index == 2) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) =>
+                  ProfileScreen(
+                    userRole: 'customer'),
+              ),
+            );
+          } else {
+            setState(() {
+              selectedIndex = index;
+            });
+          }
         },
         backgroundColor: const Color(0xFF1a1a1a),
         selectedItemColor: const Color(0xFF009933),

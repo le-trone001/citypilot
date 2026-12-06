@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'profile_screen.dart';
+import 'login_screen.dart';
 
 class DriverHomeScreen extends StatefulWidget {
   const DriverHomeScreen({super.key});
@@ -39,7 +41,6 @@ class _DriverHomeScreenState
   Future<void> _acceptRide(String rideId) async {
     User? user = _auth.currentUser;
     if (user == null) return;
-
     await _firestore
       .collection('rides')
       .doc(rideId)
@@ -48,7 +49,6 @@ class _DriverHomeScreenState
         'driverId': user.uid,
         'driverEmail': user.email,
       });
-
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('✅ Ride accepted!'),
@@ -62,7 +62,6 @@ class _DriverHomeScreenState
       .collection('rides')
       .doc(rideId)
       .update({'status': 'rejected'});
-
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('❌ Ride rejected!'),
@@ -71,30 +70,25 @@ class _DriverHomeScreenState
     );
   }
 
-  Future<void> _completeRide(String rideId,
-    double price) async {
+  Future<void> _completeRide(
+    String rideId, double price) async {
     User? user = _auth.currentUser;
     if (user == null) return;
-
     await _firestore
       .collection('rides')
       .doc(rideId)
       .update({'status': 'completed'});
-
     await _firestore
       .collection('drivers')
       .doc(user.uid)
       .update({
         'totalRides': FieldValue.increment(1),
-        'totalEarnings':
-          FieldValue.increment(price),
+        'totalEarnings': FieldValue.increment(price),
       });
-
     setState(() {
       totalRides++;
       totalEarnings += price;
     });
-
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('🎉 Ride completed!'),
@@ -145,7 +139,14 @@ class _DriverHomeScreenState
             onPressed: () async {
               await _auth.signOut();
               if (mounted) {
-                Navigator.pop(context);
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) =>
+                      LoginScreen(),
+                  ),
+                  (route) => false,
+                );
               }
             },
           ),
@@ -180,7 +181,6 @@ class _DriverHomeScreenState
               ),
               const SizedBox(height: 20),
 
-              // Availability toggle
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
@@ -228,8 +228,8 @@ class _DriverHomeScreenState
                         setState(() {
                           isAvailable = value;
                         });
-                        ScaffoldMessenger.of(context)
-                          .showSnackBar(
+                        ScaffoldMessenger.of(
+                          context).showSnackBar(
                           SnackBar(
                             content: Text(
                               value
@@ -251,7 +251,6 @@ class _DriverHomeScreenState
               ),
               const SizedBox(height: 20),
 
-              // Stats
               Row(
                 children: [
                   Expanded(
@@ -273,7 +272,6 @@ class _DriverHomeScreenState
               ),
               const SizedBox(height: 20),
 
-              // Ride requests
               const Text(
                 'Ride Requests',
                 style: TextStyle(
@@ -284,7 +282,6 @@ class _DriverHomeScreenState
               ),
               const SizedBox(height: 15),
 
-              // Show rides based on availability
               !isAvailable
                 ? Container(
                     padding:
@@ -322,7 +319,6 @@ class _DriverHomeScreenState
                               color: Color(
                                 0xFF009933)));
                       }
-
                       if (snapshot
                           .data!.docs.isEmpty) {
                         return Container(
@@ -348,7 +344,6 @@ class _DriverHomeScreenState
                           ),
                         );
                       }
-
                       return Column(
                         children: snapshot.data!.docs
                           .map((doc) {
@@ -360,8 +355,8 @@ class _DriverHomeScreenState
                               doc.id,
                               data['customerEmail']
                                 ?? 'Customer',
-                              data['estimatedPrice']
-                                ?? 0.0,
+                              (data['estimatedPrice']
+                                ?? 0.0).toDouble(),
                               data['status'] ?? '',
                               data['driverId'],
                             );
@@ -377,9 +372,20 @@ class _DriverHomeScreenState
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: selectedIndex,
         onTap: (index) {
-          setState(() {
-            selectedIndex = index;
-          });
+          if (index == 2) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) =>
+                  ProfileScreen(
+                    userRole: 'driver'),
+              ),
+            );
+          } else {
+            setState(() {
+              selectedIndex = index;
+            });
+          }
         },
         backgroundColor: const Color(0xFF1a1a1a),
         selectedItemColor: const Color(0xFF009933),
@@ -491,7 +497,8 @@ class _DriverHomeScreenState
                   color: status == 'accepted'
                     ? const Color(0xFF009933)
                       .withOpacity(0.2)
-                    : Colors.orange.withOpacity(0.2),
+                    : Colors.orange
+                      .withOpacity(0.2),
                   borderRadius:
                     BorderRadius.circular(20),
                 ),
@@ -575,8 +582,7 @@ class _DriverHomeScreenState
                 onPressed: () =>
                   _completeRide(rideId, price),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor:
-                    Colors.blue,
+                  backgroundColor: Colors.blue,
                   shape: RoundedRectangleBorder(
                     borderRadius:
                       BorderRadius.circular(10),
